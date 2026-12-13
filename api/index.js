@@ -34,6 +34,13 @@ function cleanHeaders(src, extraDrop = () => false) {
 
 // ---------------- 普通 HTTP（xhttp 全模式，含 stream-one） ----------------
 function proxyHttp(req, res) {
+  if (req.url.startsWith("/__echo")) {
+  res.writeHead(200, { "content-type": "text/plain", "cache-control": "no-store" });
+  res.flushHeaders();
+  req.on("data", (d) => res.write("echo:" + d));
+  req.on("end", () => res.end());
+  return;
+}
   const upstream = lib.request(
     {
       protocol: TARGET.protocol,
