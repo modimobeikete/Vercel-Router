@@ -33,10 +33,14 @@ export default {
     // fetch 只认 http(s)，所以 ws:// / wss:// 先换成 http:// / https://
     const base = new URL(raw.replace(/^ws/, "http"));
 
-    // 目标是裸 IP：用 cloudflare:sockets 直连
-    if (isIp(base.hostname)) return rawProxy(request, base, isWs, ctx);
+    // XHTTP stream-one 需要真正的全双工 HTTP（POST 上传未结束时响应就要开始）。
+    // Workers 的 fetch 在本地 workerd 看似支持，但 Cloudflare 线上的 HTTP 代理层会丢失
+    // 全双工性，所以默认必须用 cloudflare:sockets 直连源站。
+    // 只有显式设置 USE_FETCH=1 时才尝试 fetch；裸 IP 永远不能走 fetch。
+    const useFetch = env.USE_FETCH === "1" && !isIp(base.hostname);
+    if (!useFetch) return rawProxy(request, base, isWs, ctx);
 
-    // 目标是域名：走原来的 fetch
+    // 普通 HTTP/WebSocket 反代（需要 fetch 模式时）
     const upstream = new URL(url.pathname + url.search, base);
 
     const headers = new Headers(request.headers);
