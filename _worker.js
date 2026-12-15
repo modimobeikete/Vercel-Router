@@ -37,6 +37,9 @@ export default {
     // Cloudflare 线上的 fetch 代理层会丢掉全双工能力，所以流式 POST 默认走 TCP 直连。
     // WebSocket 不受这个限制；而且如果 WS 源站在 Cloudflare 上（例如 *.pages.dev），
     // 运行时禁止 connect() 连接 Cloudflare 自己的 IP，必须继续用 fetch。
+    //
+    // 例外：目标（包括 WS_TARGET）是裸 IPv4/IPv6 时，fetch 会报 1003，
+    // 因此裸 IP 一律优先走 rawProxy，即使请求是 WebSocket 也保留这条规则。
     const isIpTarget = isIp(base.hostname);
     const isStreamingPost = !isWs && request.method === "POST" && request.body !== null;
     const forceFetch = env.USE_FETCH === "1";
