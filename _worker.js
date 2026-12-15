@@ -33,21 +33,10 @@ export default {
     // fetch 只认 http(s)，所以 ws:// / wss:// 先换成 http:// / https://
     const base = new URL(raw.replace(/^ws/, "http"));
 
-    // XHTTP stream-one 是一个请求体尚未结束、响应就必须同时流回的全双工 POST。
-    // Cloudflare 线上的 fetch 代理层会丢掉全双工能力，所以流式 POST 默认走 TCP 直连。
-    // WebSocket 不受这个限制；而且如果 WS 源站在 Cloudflare 上（例如 *.pages.dev），
-    // 运行时禁止 connect() 连接 Cloudflare 自己的 IP，必须继续用 fetch。
-    //
-    // 例外：目标（包括 WS_TARGET）是裸 IPv4/IPv6 时，fetch 会报 1003，
-    // 因此裸 IP 一律优先走 rawProxy，即使请求是 WebSocket 也保留这条规则。
-    const isIpTarget = isIp(base.hostname);
-    const isStreamingPost = !isWs && request.method === "POST" && request.body !== null;
-    const forceFetch = env.USE_FETCH === "1";
-    const forceRaw = env.FORCE_RAW === "1";
-    const useRaw = isIpTarget || forceRaw || (!forceFetch && isStreamingPost);
-    if (useRaw) return rawProxy(request, base, isWs, ctx);
+    // 目标是裸 IP：用 cloudflare:sockets 直连
+    if (isIp(base.hostname)) return rawProxy(request, base, isWs, ctx);
 
-    // 普通 HTTP/WebSocket 反代
+    // 目标是域名：走原来的 fetch
     const upstream = new URL(url.pathname + url.search, base);
 
     const headers = new Headers(request.headers);
