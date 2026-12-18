@@ -12,4 +12,4 @@ COPY . .
 
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 EXPOSE 8080
-CMD ["node", "index.js"]
+CMD ["node", "container.js"]
