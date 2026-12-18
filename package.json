@@ -1,7 +1,9 @@
 {
   "type": "module",
+  "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node server.js"
+    "start": "node index.js",
+    "test": "node --test test/easytier-config.test.js"
   },
   "dependencies": {
     "ws": "^8.18.0"
