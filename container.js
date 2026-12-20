@@ -11,6 +11,9 @@ const server = createRelay({
   getRoutes: () => [...staticRoutes, ...manager.getRoutes()],
   http,
   ws,
+  // 请求进来先检测 3x-ui / EasyTier 是否在运行，没运行就唤醒（INSTALL_3XUI / INSTALL_EASYTIER 未开启时什么都不做）
+  beforeRequest: manager.enabled.xui || manager.enabled.easytier ? () => manager.wake() : null,
+  status: () => manager.status(),
 });
 
 const port = process.env.PORT || 8080; // Cloud Run / Container Apps 会注入 PORT

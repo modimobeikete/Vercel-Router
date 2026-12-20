@@ -3,7 +3,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node container.js",
-    "test": "node --test test/easytier-config.test.js"
+    "test": "node --test test/easytier-config.test.js test/wake.test.js"
   },
   "dependencies": {
     "ws": "^8.18.0"
